@@ -457,3 +457,68 @@ input:focus {
   font-weight: 700;
   text-align: center;
 }
+
+.stage-shell {
+  min-height: 100svh;
+}
+
+.stage-panel h2 {
+  margin: 0;
+  color: #f6dc9d;
+  font-size: clamp(28px, 3vw, 44px);
+}
+
+.stage-panel .actions button,
+.board-section > .actions button {
+  min-height: 52px;
+}
+
+.bonus-wheel-wrap {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.bonus-wheel {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 10px solid #e4bf75;
+  border-radius: 50%;
+  background: conic-gradient(#2563eb 0 16.67%, #db2777 16.67% 33.33%, #ea580c 33.33% 50%, #16a34a 50% 66.67%, #7c3aed 66.67% 83.33%, #0891b2 83.33% 100%);
+  box-shadow: 0 26px 70px rgba(2, 6, 23, 0.38);
+  transition: transform 2.2s cubic-bezier(0.16, 0.84, 0.2, 1);
+}
+
+.bonus-wheel span {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border: 7px solid #e4bf75;
+  border-radius: 50%;
+  background: #123e2c;
+  color: #fff1c9;
+  font-size: 44px;
+}
+
+.bonus-wheel-caption {
+  text-align: center;
+  color: #fff1c9;
+}
+
+.timer {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-shell {
+  grid-template-columns: 1fr;
+}
+
+.results-shell .board-section {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}

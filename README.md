@@ -65,9 +65,15 @@ The project is intentionally compact, readable, and easy to extend, making it a 
 ## Features
 
 - Interactive spinning wheel with dollar values, BANKRUPT, and LOSE A TURN
+- Fresh wheel amounts and segment positions for each of the four regular rounds; new bonus prize values each game
 - Three-player gameplay with separate round totals and bank totals
 - Puzzle board that reveals correctly guessed letters
 - Vowel-buying system when a player has enough round money
+- Opening Toss-Up, four regular rounds, and a three-puzzle Triple Toss-Up
+- Player buzz-ins with an eight-second answer window and individual tile reveals
+- $1,000 opening prize, $2,000 per Triple Toss-Up, and a $4,000 sweep bonus
+- Tied-leader Toss-Up after Round 4, followed by a Bonus Round with a hidden wheel prize
+- Bonus category choice, RSTLNE plus four selected letters, and a ten-second solve timer
 - Randomized puzzle rotation across multiple rounds
 - Full solve input for guessing the final answer
 - Responsive layout for desktop and smaller screens
@@ -127,6 +133,11 @@ wheel-o-fortune/
 ├── src/
 │   ├── App.jsx                 App-level screen flow
 │   ├── Game.jsx                Core gameplay logic and UI
+│   ├── BonusRound.jsx          Bonus category, wheel, letters, and timer
+│   ├── tossup.jsx              Toss-Up buzzers and tile reveals
+│   ├── PuzzleBoard.jsx         Shared puzzle board
+│   ├── gameData.js             Puzzle banks and board helpers
+│   ├── Game.test.jsx           Game flow integration tests
 │   ├── Game.css                Game styling and responsive layout
 │   ├── Menu.css                Intro menu styling
 │   ├── menu.jsx                Start menu component
@@ -151,7 +162,9 @@ The game is built to be easy to test and interact with in the browser. The main 
 - Spin the wheel to reveal a money value or special event
 - Pick a consonant or buy a vowel when eligible
 - Solve the puzzle when you believe you know the answer
-- Advance through rounds until the final winner is determined
+- Advance through the opening Toss-Up, Rounds 1–3, Triple Toss-Up, and Round 4
+- Break a tie for the highest Bank with a Toss-Up for the tied players
+- Play the Bonus Round, reveal the prize, and view final winnings
 
 ## Contributors
 

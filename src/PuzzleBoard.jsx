@@ -1,7 +1,7 @@
 
 import './Game.css';
 
-function PuzzleBoard({ boardRows, revealedLetters, isSolved }) {
+function PuzzleBoard({ boardRows, revealedLetters = [], revealedPositions = [], isSolved = false }) {
 
   return (
     <div className="puzzle-marquee">
@@ -17,7 +17,7 @@ function PuzzleBoard({ boardRows, revealedLetters, isSolved }) {
                 className={/[A-Z]/.test(char) ? 'tile letter' : 'tile'}
                 key={index}
               >
-                {(revealedLetters.includes(char) || isSolved) &&
+                {(revealedLetters.includes(char) || revealedPositions.includes(rowIndex * 14 + index) || isSolved) &&
                   /[A-Z]/.test(char) ? char : ''}
               </span>
             ))}
