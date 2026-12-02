@@ -1,0 +1,81 @@
+.rolling-wheel-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff8e8;
+  backdrop-filter: blur(4px);
+}
+
+.rolling-wheel-stage .rolling-stage-content {
+  width: min(100%, 720px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.rolling-wheel-stage .rolling-stage-banner {
+  margin: 0;
+  padding: 9px 18px;
+  border: 1px solid rgba(230, 192, 112, 0.55);
+  border-radius: 12px;
+  background: rgba(3, 34, 25, 0.8);
+  color: #fff8e8;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(16px, 3vw, 29px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.rolling-wheel-stage .rolling-stage-banner span {
+  color: #f2c96d;
+}
+
+.rolling-wheel-stage .rolling-wheel-body {
+  width: min(88vw, 58svh, 440px);
+  will-change: transform;
+}
+
+.rolling-wheel-stage .wheel-canvas-shell {
+  width: 100%;
+  max-width: 440px;
+}
+
+.rolling-wheel-stage .wheel-canvas-readout {
+  font-size: clamp(12px, 2.1vw, 16px);
+}
+
+.rolling-wheel-stage .wheel-result-badge {
+  padding: 12px 30px;
+  border: 3px solid #f2c96d;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #0b5a40, #063328);
+  color: #fff8e8;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(24px, 5vw, 40px);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  animation: wheel-stage-result-pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.rolling-wheel-stage .stage-phase-label {
+  margin: 0;
+  color: #f6dc9d;
+  font-family: Outfit, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+@keyframes wheel-stage-result-pop {
+  from { opacity: 0; transform: scale(0.45); }
+  to { opacity: 1; transform: scale(1); }
+}

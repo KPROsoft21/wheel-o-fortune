@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=JetBrains+Mono:wght@700&family=Outfit:wght@400;600;700;800&family=Rowdies:wght@700;900&display=swap');
+
+.wheel-canvas-shell {
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-inline: auto;
+}
+
+.wheel-canvas-shell .wheel-canvas-ring {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border: 2px solid rgba(242, 201, 109, 0.4);
+  border-radius: 50%;
+  background: rgba(242, 201, 109, 0.07);
+  box-shadow: 0 0 22px rgba(242, 201, 109, 0.16);
+}
+
+.wheel-canvas-shell .wheel-canvas-surface {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.85));
+}
+
+.wheel-canvas-shell .wheel-canvas-readout {
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(230, 192, 112, 0.6);
+  border-radius: 999px;
+  background: rgba(3, 34, 25, 0.88);
+  color: #f6dc9d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(10px, 1.2vw, 13px);
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+}
+
+.wheel-canvas-shell .wheel-canvas-readout strong {
+  color: #fff8e8;
+}

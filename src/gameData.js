@@ -56,13 +56,14 @@ export function shuffled(items) {
   return result
 }
 
-const regularWheelAmounts = Array.from({ length: 40 }, (_, index) => 500 + index * 50)
+const regularWheelAmounts = Array.from({ length: 72 }, (_, index) => 500 + index * 50)
+export const wheelSpecials = ['BANKRUPT', 'MILLION DOLLAR', 'FREE PLAY', 'WILD CARD', '$1000 GIFT', 'LOSE A TURN']
 export const bonusPrizePool = [10000, 12000, 15000, 18000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 60000]
 
 export function makeRoundWheels() {
   const amounts = shuffled(regularWheelAmounts)
   return Array.from({ length: 4 }, (_, round) =>
-    shuffled([...amounts.slice(round * 10, round * 10 + 10), 'BANKRUPT', 'LOSE A TURN']),
+    shuffled([...amounts.slice(round * 18, round * 18 + 18), ...wheelSpecials]),
   )
 }
 

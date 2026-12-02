@@ -3,11 +3,13 @@ import MockAd from './MockAd'
 import PuzzleBoard from './PuzzleBoard'
 import TossUpRound from './tossup'
 import BonusRound from './BonusRound'
+import { wheelLabel } from './WheelCanvas'
+import RollingWheelStage from './RollingWheelStage'
+import { wakeAudio } from './soundEngine'
 import { alphabet, bonusPrizePool, buildPuzzleRows, makeRoundWheels, normalizeAnswer, openingPuzzles, regularPuzzles, shuffled, tiebreakerPuzzles, tiebreakerPuzzleAt, triplePuzzles, vowels } from './gameData'
 import './Game.css'
 
-const wheelColors = ['#2563eb', '#db2777', '#ea580c', '#16a34a', '#111827', '#7c3aed', '#0891b2', '#ca8a04', '#475569', '#dc2626', '#0d9488', '#9333ea']
-const makePlayers = () => [1, 2, 3].map((number) => ({ name: `Player ${number}`, bank: 0, roundTotal: 0 }))
+const makePlayers = () => [1, 2, 3].map((number) => ({ name: `Player ${number}`, bank: 0, roundTotal: 0, millionWedge: false }))
 const makePlan = () => ({
   opening: shuffled(openingPuzzles)[0],
   regular: shuffled(regularPuzzles).slice(0, 4),
@@ -31,7 +33,8 @@ function Game() {
   const [activePlayer, setActivePlayer] = useState(0)
   const [guessedLetters, setGuessedLetters] = useState([])
   const [spinValue, setSpinValue] = useState(null)
-  const [rotation, setRotation] = useState(0)
+  const [wheelAngle, setWheelAngle] = useState(0)
+  const [showSpinStage, setShowSpinStage] = useState(false)
   const [isSolved, setIsSolved] = useState(false)
   const [message, setMessage] = useState('Spin the wheel to start.')
   const [isSpinning, setIsSpinning] = useState(false)
@@ -40,15 +43,16 @@ function Game() {
 
   const puzzle = plan.regular[roundIndex]
   const wheelValues = plan.wheelRounds[roundIndex]
-  const wheelSliceAngle = 360 / wheelValues.length
-  const wheelGradient = `conic-gradient(from -90deg, ${wheelValues.map((value, index) => {
-    const color = value === 'BANKRUPT' ? '#111827' : value === 'LOSE A TURN' ? '#475569' : wheelColors[index]
-    return `${color} ${index * 100 / wheelValues.length}% ${(index + 1) * 100 / wheelValues.length}%`
-  }).join(', ')})`
   const boardRows = useMemo(() => buildPuzzleRows(puzzle.answer), [puzzle.answer])
   const answerLetters = useMemo(() => new Set(puzzle.answer.replace(/[^A-Z]/g, '').split('')), [puzzle.answer])
   const roundTotal = players[activePlayer].roundTotal
   const canBuyVowel = !isSpinning && !isSolved && spinValue === null && roundTotal >= 250 && vowels.some((vowel) => !guessedLetters.includes(vowel))
+  const showLetterChoices = !isSolved && (isBuyingVowel || spinValue !== null)
+  const freePlay = spinValue === 'FREE PLAY'
+  const canChooseVowel = freePlay || (canBuyVowel && isBuyingVowel)
+  const consonantValue = typeof spinValue === 'number' ? spinValue :
+    spinValue === 'MILLION DOLLAR' || spinValue === 'FREE PLAY' || spinValue === 'WILD CARD' ? 500 :
+      spinValue === '$1000 GIFT' ? 1000 : null
 
   function updateActivePlayer(changes) {
     setPlayers((current) => current.map((player, index) => index === activePlayer ? { ...player, ...changes(player) } : player))
@@ -63,9 +67,9 @@ function Game() {
     setMessage(`${reason} ${players[next].name}'s turn.`)
   }
 
-  function finishPuzzle(total) {
+  function finishPuzzle(total, millionWedge = false) {
     setGuessedLetters([...answerLetters])
-    updateActivePlayer((player) => ({ bank: player.bank + total, roundTotal: total }))
+    updateActivePlayer((player) => ({ bank: player.bank + total, roundTotal: total, millionWedge: player.millionWedge || millionWedge }))
     setSpinValue(null)
     setIsBuyingVowel(false)
     setIsSolved(true)
@@ -74,7 +78,7 @@ function Game() {
 
   function resetRound(nextIndex = roundIndex) {
     setRoundIndex(nextIndex)
-    setRotation(0)
+    setWheelAngle(0)
     setGuessedLetters([])
     setSpinValue(null)
     setIsBuyingVowel(false)
@@ -86,48 +90,59 @@ function Game() {
 
   function spinWheel() {
     if (isSpinning || isSolved || spinValue !== null || isBuyingVowel) return
-    const landedIndex = Math.floor(Math.random() * wheelValues.length)
-    const center = landedIndex * wheelSliceAngle + wheelSliceAngle / 2
-    const target = (360 - center) % 360
+    wakeAudio()
     setIsSpinning(true)
     setSpinValue(null)
-    setMessage('Round and round...')
-    setRotation((Math.floor(rotation / 360) + 5) * 360 + target)
-    window.setTimeout(() => {
-      const value = wheelValues[landedIndex]
-      setIsSpinning(false)
-      if (value === 'BANKRUPT') {
-        updateActivePlayer(() => ({ roundTotal: 0 }))
-        passTurn(`${players[activePlayer].name} went bankrupt.`)
-      } else if (value === 'LOSE A TURN') {
-        passTurn(`${players[activePlayer].name} lost a turn.`)
-      } else {
-        setSpinValue(value)
-        setMessage(`You landed on $${value}. Pick a consonant.`)
-      }
-    }, 3900)
+    setMessage('The wheel is rolling onto the stage...')
+    setShowSpinStage(true)
+  }
+
+  function finishSpin(value, angle) {
+    setWheelAngle(angle)
+    setShowSpinStage(false)
+    setIsSpinning(false)
+    if (value === 'BANKRUPT') {
+      updateActivePlayer(() => ({ roundTotal: 0 }))
+      passTurn(`${players[activePlayer].name} went bankrupt.`)
+    } else if (value === 'LOSE A TURN') {
+      passTurn(`${players[activePlayer].name} lost a turn.`)
+    } else {
+      setSpinValue(value)
+      const instructions = value === 'FREE PLAY' ? 'Choose a consonant for $500 per match or a free vowel. A miss keeps your turn.' :
+        value === 'MILLION DOLLAR' ? 'Pick a consonant for $500 per match. A hit collects the million dollar marker for the Bonus Round.' :
+        value === 'WILD CARD' ? 'Pick a consonant for $500 per match, plus a $500 wild card bonus on a hit.' :
+        value === '$1000 GIFT' ? 'Pick a consonant for $1,000 per match.' :
+        `Pick a consonant for $${value.toLocaleString()} per match.`
+      setMessage(`${wheelLabel(value)}! ${instructions}`)
+    }
   }
 
   function guessLetter(letter) {
     if (guessedLetters.includes(letter) || isSolved || isSpinning) return
     const isVowel = vowels.includes(letter)
-    if (isVowel ? !canBuyVowel || !isBuyingVowel : typeof spinValue !== 'number') return
+    if (isVowel ? !canChooseVowel : consonantValue === null) return
     if (isVowel) setIsBuyingVowel(false)
     const nextLetters = [...guessedLetters, letter]
     const count = puzzle.answer.split('').filter((char) => char === letter).length
     setGuessedLetters(nextLetters)
     if (count === 0) {
-      if (isVowel) updateActivePlayer((player) => ({ roundTotal: player.roundTotal - 250 }))
-      passTurn(`No ${letter}.`)
+      if (freePlay) {
+        setSpinValue(null)
+        setMessage(`No ${letter}. Free Play keeps ${players[activePlayer].name}'s turn.`)
+      } else {
+        if (isVowel) updateActivePlayer((player) => ({ roundTotal: player.roundTotal - 250 }))
+        passTurn(`No ${letter}.`)
+      }
       return
     }
-    const nextTotal = isVowel ? roundTotal - 250 : roundTotal + count * spinValue
+    const nextTotal = isVowel ? roundTotal - (freePlay ? 0 : 250) : roundTotal + count * consonantValue + (spinValue === 'WILD CARD' ? 500 : 0)
+    const wonMillionMarker = !isVowel && spinValue === 'MILLION DOLLAR'
     if ([...answerLetters].every((answerLetter) => nextLetters.includes(answerLetter))) {
-      finishPuzzle(nextTotal)
+      finishPuzzle(nextTotal, wonMillionMarker)
     } else {
-      updateActivePlayer(() => ({ roundTotal: nextTotal }))
+      updateActivePlayer((player) => ({ roundTotal: nextTotal, millionWedge: player.millionWedge || wonMillionMarker }))
       setSpinValue(null)
-      setMessage(`${count} ${letter}${count > 1 ? "'s" : ''}. ${players[activePlayer].name} keeps the turn.`)
+      setMessage(`${count} ${letter}${count > 1 ? "'s" : ''}. ${wonMillionMarker ? 'Million dollar marker collected! ' : ''}${players[activePlayer].name} keeps the turn.`)
     }
   }
 
@@ -197,8 +212,9 @@ function Game() {
   }
 
   function finishBonus(prize) {
-    if (prize) awardBank(bonusPlayer, prize)
-    setBonusPrize(prize)
+    const totalPrize = prize && players[bonusPlayer].millionWedge ? prize + 1000000 : prize
+    if (totalPrize) awardBank(bonusPlayer, totalPrize)
+    setBonusPrize(totalPrize)
     setStage('results')
   }
 
@@ -214,7 +230,7 @@ function Game() {
     setBonusPrize(0)
     setPlayers(makePlayers())
     setActivePlayer(0)
-    setRotation(0)
+    setWheelAngle(0)
     resetRound(0)
   }
 
@@ -231,31 +247,34 @@ function Game() {
 
   return <>
     <header className="ad-slot"><MockAd size={[728, 90]} /></header>
-    <main className="game-shell">
+    <main className="game-shell regular-game-shell">
       <section className="board-section">
         <div className="game-header"><div><p className="eyebrow">Wheel of Fortune · Round {roundIndex + 1} of 4</p><h1>{puzzle.category}</h1></div></div>
         <div className="scoreboard" aria-label="Player scores">{players.map((player, index) => <div className={`player-score${index === activePlayer && !isSolved ? ' active' : ''}`} key={player.name} aria-current={index === activePlayer && !isSolved ? 'true' : undefined}>
-          <strong>{player.name}{index === activePlayer && !isSolved ? ' · Playing' : ''}</strong><span>Round ${player.roundTotal.toLocaleString()}</span><span>Bank ${player.bank.toLocaleString()}</span>
+          <strong>{player.name}{index === activePlayer && !isSolved ? ' · Playing' : ''}</strong><span>Round ${player.roundTotal.toLocaleString()}</span><span>Bank ${player.bank.toLocaleString()}</span>{player.millionWedge && <span>Million Dollar marker</span>}
         </div>)}</div>
         <PuzzleBoard boardRows={boardRows} revealedLetters={guessedLetters} isSolved={isSolved} />
         <p className="status" aria-live="polite">{message}</p>
         <form className="solve-form" onSubmit={solvePuzzle}><input value={solveGuess} onChange={(event) => setSolveGuess(event.target.value)} placeholder="Solve the puzzle" aria-label="Solve the puzzle" disabled={isSolved || isSpinning} /><button type="submit" disabled={isSolved || isSpinning}>Solve</button></form>
-        <div className="letter-grid" aria-label="Letter guesses">{alphabet.map((letter) => {
-          const isVowel = vowels.includes(letter)
-          const disabled = guessedLetters.includes(letter) || isSolved || isSpinning || (isVowel ? !canBuyVowel || !isBuyingVowel : typeof spinValue !== 'number')
-          return <button className={isVowel ? 'vowel' : ''} disabled={disabled} key={letter} type="button" onClick={() => guessLetter(letter)} title={isVowel ? 'Buy vowel for $250' : 'Guess consonant'}>{letter}</button>
-        })}</div>
+        {showLetterChoices ? <div className="letter-choice-panel">
+          <div className="letter-grid" aria-label="Letter guesses">{alphabet.map((letter) => {
+            const isVowel = vowels.includes(letter)
+            const disabled = guessedLetters.includes(letter) || isSolved || isSpinning || (isVowel ? !canChooseVowel : consonantValue === null)
+            return <button className={isVowel ? 'vowel' : ''} disabled={disabled} key={letter} type="button" onClick={() => guessLetter(letter)} title={isVowel ? 'Buy vowel for $250' : 'Guess consonant'}>{letter}</button>
+          })}</div>
+          <div className="choice-navigation">
+            {isBuyingVowel ? <button type="button" onClick={() => { setIsBuyingVowel(false); setMessage('Spin the wheel or solve the puzzle.') }}>Cancel Vowel</button> :
+              <button type="button" onClick={() => passTurn('Spin passed.')}>Pass Turn</button>}
+          </div>
+        </div> : <div className="actions regular-round-actions">
+          <button className="vowel-button" type="button" onClick={() => { setIsBuyingVowel(true); setMessage('Choose a vowel. It costs $250.') }} disabled={!canBuyVowel}>Buy a Vowel · $250</button>
+          <button className="spin-button" type="button" onClick={spinWheel} disabled={isSpinning || isSolved || spinValue !== null}>{isSpinning ? 'Spinning...' : 'Spin Wheel'}</button>
+          <button type="button" onClick={finishRegularRound} disabled={!isSolved || isSpinning}>{roundIndex === 2 ? 'Triple Toss-Up' : roundIndex === 3 ? 'Continue to Finale' : 'Next Round'}</button>
+          <button type="button" onClick={() => resetRound()} disabled={isSpinning || isSolved}>Reset Round</button>
+        </div>}
       </section>
-      <aside className="wheel-panel"><div className="wheel-wrap"><div className="pointer" aria-hidden="true" /><div className="wheel" style={{ background: wheelGradient, transform: `rotate(${rotation}deg)`, transition: isSpinning ? undefined : 'none' }}>
-        {wheelValues.map((value, index) => <span className="slice-label" key={`${value}-${index}`} style={{ transform: `rotate(${-90 + index * wheelSliceAngle + wheelSliceAngle / 2}deg)` }}><b>{typeof value === 'number' ? `$${value}` : value}</b></span>)}<div className="wheel-center">SPIN</div>
-      </div></div>
-      <div className="actions">
-        <button className="vowel-button" type="button" onClick={() => { setIsBuyingVowel((current) => !current); setMessage(isBuyingVowel ? 'Spin the wheel or solve the puzzle.' : 'Choose a vowel. It costs $250.') }} disabled={!canBuyVowel}>{isBuyingVowel ? 'Cancel Vowel' : 'Buy a Vowel · $250'}</button>
-        <button className="spin-button" type="button" onClick={spinWheel} disabled={isSpinning || isSolved || spinValue !== null || isBuyingVowel}>{isSpinning ? 'Spinning...' : 'Spin Wheel'}</button>
-        <button type="button" onClick={finishRegularRound} disabled={!isSolved || isSpinning}>{roundIndex === 2 ? 'Triple Toss-Up' : roundIndex === 3 ? 'Continue to Finale' : 'Next Round'}</button>
-        <button type="button" onClick={() => resetRound()} disabled={isSpinning || isSolved}>Reset Round</button>
-      </div></aside>
     </main>
+    {showSpinStage && <RollingWheelStage wedges={wheelValues} initialAngle={wheelAngle} onComplete={finishSpin} />}
   </>
 }
 

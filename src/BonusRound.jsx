@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import PuzzleBoard from './PuzzleBoard'
 import { alphabet, bonusPuzzles, buildPuzzleRows, normalizeAnswer, shuffled, vowels } from './gameData'
+import './BonusRound.css'
 
 const givenLetters = ['R', 'S', 'T', 'L', 'N', 'E']
 function BonusRound({ player, prizes, onFinish }) {
@@ -74,10 +75,10 @@ function BonusRound({ player, prizes, onFinish }) {
   const consonants = letters.filter((item) => !vowels.includes(item)).length
   const selectedVowels = letters.filter((item) => vowels.includes(item)).length
 
-  return <main className="game-shell stage-shell">
+  return <main className="game-shell stage-shell bonus-round">
     <section className="board-section">
       <div className="game-header"><div><p className="eyebrow">Bonus Round · {player.name}</p><h1>{category || 'Pick a Category'}</h1></div></div>
-      <p className="game-result">Bank: ${player.bank.toLocaleString()}</p>
+      <p className="game-result">Bank: ${player.bank.toLocaleString()}{player.millionWedge && <><br />Million Dollar marker active</>}</p>
       {boardRows && phase !== 'wheel' && phase !== 'spinning' && <PuzzleBoard boardRows={boardRows} revealedLetters={[...givenLetters, ...(phase === 'letters' ? [] : letters)]} isSolved={phase === 'reveal'} />}
       <p className="status" role="status" aria-live="polite">{message}</p>
       {phase === 'letters' && <>

@@ -45,6 +45,10 @@ h1 {
   line-height: 0.98;
 }
 
+.game-header h1 {
+  font-size: clamp(30px, 4.4vw, 58px);
+}
+
 /* Show each player's round money and bank, with the current turn highlighted. */
 .scoreboard {
   display: grid;
@@ -236,89 +240,6 @@ h1 {
   backdrop-filter: blur(20px);
 }
 
-/* Square wrapper keeps the circular wheel perfectly round. */
-.wheel-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-
-/* Triangle marker for the selected wheel slice. */
-.pointer {
-  /* The wheel rotates under this fixed pointer, which determines the result. */
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  z-index: 3;
-  width: 34px;
-  height: 46px;
-  background: #f2c96d;
-  clip-path: polygon(50% 100%, 0 0, 100% 0);
-  filter: drop-shadow(0 8px 12px rgba(2, 6, 23, 0.3));
-  transform: translateX(-50%);
-}
-
-/* The wheel itself. The background comes from React as a conic gradient. */
-.wheel {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 10px solid #e4bf75;
-  border-radius: 50%;
-  box-shadow:
-    0 26px 70px rgba(2, 6, 23, 0.38),
-    inset 0 0 0 2px rgba(2, 6, 23, 0.22);
-  transition: transform 3.9s cubic-bezier(0.16, 0.84, 0.2, 1);
-}
-
-/* Invisible layer for each wheel label. React rotates each one to its slice angle. */
-.slice-label {
-  /* Each overlay rotates around the wheel center to line up with its slice. */
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transform-origin: 50% 50%;
-}
-
-/* The actual text for each wheel slice. */
-.slice-label b {
-  /* Keep text in the outer half of the slice, away from the center hub. */
-  display: block;
-  position: absolute;
-  top: 50%;
-  right: 20px;
-  width: calc(50% - 76px);
-  color: #ffffff;
-  font-size: 12px;
-  line-height: 1;
-  overflow: hidden;
-  text-align: left;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transform: translateY(-50%) rotate(180deg);
-}
-
-/* Center cap covers the slice tips and gives the wheel a finished look. */
-.wheel-center {
-  position: absolute;
-  inset: 50%;
-  width: 84px;
-  height: 84px;
-  display: grid;
-  place-items: center;
-  border: 8px solid #e4bf75;
-  border-radius: 50%;
-  background: #123e2c;
-  color: #fff1c9;
-  font-weight: 900;
-  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.32);
-  transform: translate(-50%, -50%);
-}
-
 /* Stacks the wheel action buttons vertically. */
 .actions {
   display: grid;
@@ -416,10 +337,6 @@ input:focus {
     border-left: 0;
   }
 
-  .wheel-wrap {
-    width: min(76vw, 360px);
-    margin: 0 auto;
-  }
 }
 
 /* Very small screens stack the solve input and button. */
@@ -473,47 +390,6 @@ input:focus {
   min-height: 52px;
 }
 
-.bonus-wheel-wrap {
-  position: relative;
-  width: min(100%, 300px);
-  aspect-ratio: 1;
-  margin: 0 auto;
-}
-
-.bonus-wheel {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border: 10px solid #e4bf75;
-  border-radius: 50%;
-  background: conic-gradient(#2563eb 0 16.67%, #db2777 16.67% 33.33%, #ea580c 33.33% 50%, #16a34a 50% 66.67%, #7c3aed 66.67% 83.33%, #0891b2 83.33% 100%);
-  box-shadow: 0 26px 70px rgba(2, 6, 23, 0.38);
-  transition: transform 2.2s cubic-bezier(0.16, 0.84, 0.2, 1);
-}
-
-.bonus-wheel span {
-  display: grid;
-  place-items: center;
-  width: 82px;
-  height: 82px;
-  border: 7px solid #e4bf75;
-  border-radius: 50%;
-  background: #123e2c;
-  color: #fff1c9;
-  font-size: 44px;
-}
-
-.bonus-wheel-caption {
-  text-align: center;
-  color: #fff1c9;
-}
-
-.timer {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
 .results-shell {
   grid-template-columns: 1fr;
 }
@@ -521,4 +397,109 @@ input:focus {
 .results-shell .board-section {
   width: min(100%, 900px);
   margin: 0 auto;
+}
+
+/* Regular rounds use the full width while the wheel is shown on its own stage. */
+.regular-game-shell {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+.regular-game-shell .board-section {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  padding: 32px clamp(18px, 3vw, 42px);
+}
+
+.regular-game-shell .game-header {
+  justify-content: center;
+  text-align: center;
+}
+
+.regular-game-shell .game-header h1 {
+  font-size: clamp(36px, 5.2vw, 68px);
+}
+
+.regular-game-shell .puzzle-marquee {
+  width: 100%;
+}
+
+.regular-game-shell .puzzle-board,
+.regular-game-shell .puzzle-row {
+  gap: 8px;
+}
+
+.regular-game-shell .tile {
+  font-size: clamp(20px, 4vw, 50px);
+}
+
+.regular-game-shell .status {
+  text-align: center;
+}
+
+.regular-game-shell .solve-form {
+  justify-content: center;
+}
+
+.regular-game-shell .letter-grid {
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+}
+
+.regular-game-shell .letter-choice-panel {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+
+.regular-game-shell .choice-navigation {
+  display: flex;
+  justify-content: center;
+}
+
+.regular-game-shell .choice-navigation button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid rgba(230, 192, 112, 0.75);
+  border-radius: 8px;
+  background: rgba(3, 34, 25, 0.75);
+  color: #fff8e8;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.regular-game-shell .regular-round-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: 12px;
+}
+
+.regular-game-shell .regular-round-actions button {
+  min-height: 58px;
+}
+
+@media (max-width: 980px) {
+  .regular-game-shell .game-header {
+    align-items: center;
+  }
+
+  .regular-game-shell .puzzle-board,
+  .regular-game-shell .puzzle-row {
+    gap: 4px;
+  }
+
+  .regular-game-shell .puzzle-marquee {
+    padding: 24px 18px;
+    border-radius: 48px;
+  }
+
+  .regular-game-shell .letter-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .regular-game-shell .regular-round-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -5,6 +5,21 @@ import Game from './Game'
 import TossUpRound from './tossup'
 import { makeRoundWheels } from './gameData'
 
+const stageChoice = vi.hoisted(() => ({ value: null }))
+
+vi.mock('./WheelCanvas', () => ({
+  wheelLabel: (value) => typeof value === 'number' ? `$${value.toLocaleString()}` : value,
+  default: ({ wedges }) => <div data-testid="wheel-canvas" data-wedges={JSON.stringify(wedges)} />,
+}))
+
+vi.mock('./RollingWheelStage', () => ({
+  default: ({ wedges, onComplete }) => {
+    const selectedIndex = wedges.findIndex((value) => stageChoice.value === null ? typeof value === 'number' : value === stageChoice.value)
+    const angle = 3 * Math.PI / 2 - (selectedIndex + 0.5) * Math.PI / 12
+    return <div role="dialog" aria-label="Wheel spin stage" data-wedges={JSON.stringify(wedges)}><button type="button" onClick={() => onComplete(wedges[selectedIndex], angle)}>Finish broadcast spin</button></div>
+  },
+}))
+
 vi.mock('./gameData', async (importOriginal) => {
   const original = await importOriginal()
   return { ...original, shuffled: (items) => [...items] }
@@ -49,37 +64,104 @@ function solveToBonus() {
   expect(screen.getByText('Bonus Round · Player 1')).toBeTruthy()
 }
 
-beforeEach(() => vi.useFakeTimers())
+beforeEach(() => { vi.useFakeTimers(); stageChoice.value = null })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers() })
 
 describe('game flow', () => {
+  it('applies Free Play, Wild Card, Million Dollar, and Gift wedge effects', () => {
+    render(<Game />)
+    buzzAndAnswer('Player 1', 'BREAK THE ICE')
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+
+    stageChoice.value = 'FREE PLAY'
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    expect(screen.getByRole('button', { name: 'A' }).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'A' }))
+    expect(document.querySelector('.player-score.active').textContent).toContain('Round $0')
+
+    stageChoice.value = 'WILD CARD'
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'B' }))
+    expect(screen.getByText('Round $1,000')).toBeTruthy()
+
+    stageChoice.value = 'MILLION DOLLAR'
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'L' }))
+    expect(screen.getByText('Million Dollar marker')).toBeTruthy()
+
+    stageChoice.value = '$1000 GIFT'
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'R' }))
+    expect(screen.getByText('Round $3,500')).toBeTruthy()
+  })
+
   it('uses distinct wheel amounts in all four rounds and lands on the displayed value', async () => {
     const wheels = makeRoundWheels()
     expect(wheels).toHaveLength(4)
     for (const wheel of wheels) {
-      expect(wheel).toHaveLength(12)
+      expect(wheel).toHaveLength(24)
       expect(wheel).toContain('BANKRUPT')
       expect(wheel).toContain('LOSE A TURN')
+      expect(wheel).toContain('MILLION DOLLAR')
+      expect(wheel).toContain('FREE PLAY')
+      expect(wheel).toContain('WILD CARD')
+      expect(wheel).toContain('$1000 GIFT')
     }
     const amounts = wheels.map((wheel) => wheel.filter((value) => typeof value === 'number'))
-    expect(new Set(amounts.flat()).size).toBe(40)
+    expect(new Set(amounts.flat()).size).toBe(72)
 
     render(<Game />)
     buzzAndAnswer('Player 1', 'BREAK THE ICE')
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    const firstRound = [...document.querySelectorAll('.slice-label b')].map((item) => item.textContent)
-    const selectedIndex = firstRound.findIndex((value) => value.startsWith('$'))
-    vi.spyOn(Math, 'random').mockReturnValue((selectedIndex + 0.1) / 12)
+    const regularMain = document.querySelector('main.regular-game-shell')
+    expect(regularMain.querySelector('aside')).toBeNull()
+    expect(regularMain.querySelector('.regular-round-actions')).toBeTruthy()
+    expect(screen.queryByLabelText('Letter guesses')).toBeNull()
+    expect(screen.queryByTestId('wheel-canvas')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
-    await tick(4)
-    expect(screen.getByText(`You landed on ${firstRound[selectedIndex]}. Pick a consonant.`)).toBeTruthy()
-    vi.restoreAllMocks()
+    const firstRound = JSON.parse(screen.getByRole('dialog', { name: 'Wheel spin stage' }).dataset.wedges)
+    const firstAmount = firstRound.find((value) => typeof value === 'number')
+    expect(screen.getByRole('dialog', { name: 'Wheel spin stage' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    expect(screen.getByText(`$${firstAmount.toLocaleString()}! Pick a consonant for $${firstAmount.toLocaleString()} per match.`)).toBeTruthy()
+    expect(screen.getByLabelText('Letter guesses')).toBeTruthy()
+    expect(regularMain.querySelector('.regular-round-actions')).toBeNull()
     solveRegular('LEBRON RAYMONE JAMES')
+    expect(screen.queryByLabelText('Letter guesses')).toBeNull()
     advanceRegular('Next Round')
-    const secondRound = [...document.querySelectorAll('.slice-label b')].map((item) => item.textContent)
-    expect(secondRound.filter((value) => value.startsWith('$')).some((value) => firstRound.includes(value))).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    const secondRound = JSON.parse(screen.getByRole('dialog', { name: 'Wheel spin stage' }).dataset.wedges)
+    expect(secondRound.filter((value) => typeof value === 'number').some((value) => firstRound.includes(value))).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pass Turn' }))
     fireEvent.click(screen.getByRole('button', { name: 'Reset Round' }))
-    expect([...document.querySelectorAll('.slice-label b')].map((item) => item.textContent)).toEqual(secondRound)
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    expect(JSON.parse(screen.getByRole('dialog', { name: 'Wheel spin stage' }).dataset.wedges)).toEqual(secondRound)
+  })
+
+  it('shows vowel choices alone and restores the round controls after canceling', () => {
+    render(<Game />)
+    buzzAndAnswer('Player 1', 'BREAK THE ICE')
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'B' }))
+    expect(screen.queryByLabelText('Letter guesses')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Buy a Vowel · $250' }))
+    expect(screen.getByLabelText('Letter guesses')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Spin Wheel' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel Vowel' }))
+    expect(screen.queryByLabelText('Letter guesses')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Spin Wheel' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Spin Wheel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish broadcast spin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pass Turn' }))
+    expect(screen.queryByLabelText('Letter guesses')).toBeNull()
+    expect(screen.getByText('Player 2 · Playing')).toBeTruthy()
   })
 
   it('reveals repeated letters as separate tiles', async () => {

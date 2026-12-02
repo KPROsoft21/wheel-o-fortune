@@ -64,8 +64,9 @@ The project is intentionally compact, readable, and easy to extend, making it a 
 
 ## Features
 
-- Interactive spinning wheel with dollar values, BANKRUPT, and LOSE A TURN
-- Fresh wheel amounts and segment positions for each of the four regular rounds; new bonus prize values each game
+- Procedural 24-wedge Canvas wheel with a full-screen roll-in stage, flapper clicks, motion blur, and synthesized sound
+- Distinct shuffled cash amounts and wedge positions in each regular round; six hidden bonus prizes selected from a prize pool each game
+- BANKRUPT, LOSE A TURN, FREE PLAY, WILD CARD, $1000 GIFT, and MILLION DOLLAR spaces
 - Three-player gameplay with separate round totals and bank totals
 - Puzzle board that reveals correctly guessed letters
 - Vowel-buying system when a player has enough round money
@@ -74,6 +75,7 @@ The project is intentionally compact, readable, and easy to extend, making it a 
 - $1,000 opening prize, $2,000 per Triple Toss-Up, and a $4,000 sweep bonus
 - Tied-leader Toss-Up after Round 4, followed by a Bonus Round with a hidden wheel prize
 - Bonus category choice, RSTLNE plus four selected letters, and a ten-second solve timer
+- Bonus prize awarded only for a correct solve; final Bank totals and Play Again at the end
 - Randomized puzzle rotation across multiple rounds
 - Full solve input for guessing the final answer
 - Responsive layout for desktop and smaller screens
@@ -125,6 +127,12 @@ To run lint checks:
 npm run lint
 ```
 
+To run the game-flow and wheel tests:
+
+```bash
+npm test
+```
+
 ## Project structure
 
 ```text
@@ -133,6 +141,10 @@ wheel-o-fortune/
 ├── src/
 │   ├── App.jsx                 App-level screen flow
 │   ├── Game.jsx                Core gameplay logic and UI
+│   ├── WheelCanvas.jsx         Procedural 24-wedge Canvas drawing
+│   ├── RollingWheelStage.jsx   Roll-in spin and result sequence
+│   ├── wheelPhysics.js         Pointer and peg collision math
+│   ├── soundEngine.js          Web Audio effects
 │   ├── BonusRound.jsx          Bonus category, wheel, letters, and timer
 │   ├── tossup.jsx              Toss-Up buzzers and tile reveals
 │   ├── PuzzleBoard.jsx         Shared puzzle board
@@ -157,14 +169,16 @@ wheel-o-fortune/
 
 ## Controls
 
-The game is built to be easy to test and interact with in the browser. The main gameplay flow is:
+Three players share the same screen. The gameplay flow is:
 
-- Spin the wheel to reveal a money value or special event
-- Pick a consonant or buy a vowel when eligible
-- Solve the puzzle when you believe you know the answer
-- Advance through the opening Toss-Up, Rounds 1–3, Triple Toss-Up, and Round 4
-- Break a tie for the highest Bank with a Toss-Up for the tied players
-- Play the Bonus Round, reveal the prize, and view final winnings
+1. Buzz in during the opening Toss-Up. A correct answer earns $1,000 in Bank and the first turn in Round 1.
+2. In each regular round, spin to choose a consonant or buy a vowel with at least $250 in the round total. The letter choices appear after spinning or choosing Buy a Vowel. Enter a full answer at any time to solve.
+3. Play Rounds 1–3, then three Triple Toss-Up puzzles worth $2,000 each. Solving all three adds $4,000. The third puzzle's winner starts Round 4.
+4. After Round 4, the highest Bank advances. A tie for first triggers $1,000 Toss-Ups limited to the tied players until someone wins.
+5. In the Bonus Round, choose a category, spin the hidden-prize wheel, then pick three consonants and one vowel after R, S, T, L, N, and E appear. Guess as often as needed during the 10-second timer. A correct solve awards the revealed prize.
+6. Review final winnings and select Play Again to start a new game.
+
+The special wedges have these game effects: BANKRUPT clears the current round total; LOSE A TURN passes play; FREE PLAY permits a free vowel or a $500 consonant guess and preserves the turn on a miss; WILD CARD adds a one-time $500 bonus to a successful $500 consonant guess; $1000 GIFT pays $1,000 per matching consonant; MILLION DOLLAR pays $500 per matching consonant and gives a marker on a hit. A player who carries that marker into a successful Bonus Round receives an extra $1,000,000.
 
 ## Contributors
 
