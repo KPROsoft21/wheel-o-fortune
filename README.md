@@ -22,9 +22,9 @@
   </p>
 </div>
 
-A polished browser-based Wheel of Fortune-style game built with React and Vite. This project recreates the core loop of the classic game show with a spinning wheel, player turns, puzzle solving, and a complete bonus-round flow.
-
 [![Watch the walkthrough: How Our Wheel of Fortune Game Works](https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-80070b7fb07a9691.gif)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
+
+A polished browser-based Wheel of Fortune-style game built with React and Vite. This project recreates the core loop of the classic game show with a spinning wheel, player turns, puzzle solving, and a complete bonus-round flow.
 
 
 ---
