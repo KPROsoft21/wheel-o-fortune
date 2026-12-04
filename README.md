@@ -206,11 +206,13 @@ Contributions are welcome. If you want to improve the game, please:
 
 This repository does not currently include a license file. If you plan to reuse, distribute, or publish this project publicly, confirm the licensing status with the project owner before doing so.
 
-## 🎥 Project Demo
 
-Click the preview below to watch the walkthrough on Loom.
 
 <div align="center">
+
+# Project Demo
+
+Click the preview below to watch the walkthrough on Loom.
 
 <a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
   <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
