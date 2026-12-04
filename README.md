@@ -210,13 +210,13 @@ This repository does not currently include a license file. If you plan to reuse,
 
 <div align="center">
 
-### 🎥 Project Demo
+## 🎥 Project Demo
 
 <a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
   <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
 </a>
 
-[![Watch the demo](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
+[![Watch on Loom](https://img.shields.io/badge/Watch%20the%20Demo-Loom-625DF5?logo=loom&logoColor=white)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
 
 </div>
 
