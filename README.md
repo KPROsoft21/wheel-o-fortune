@@ -4,6 +4,9 @@
     <a href="https://wheel-o-fortune.vercel.app/" target="_blank">
       <img src="https://img.shields.io/badge/demo-live-brightgreen" alt="Live Demo" />
     </a>
+    <a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
+      <img src="https://img.shields.io/badge/Demo-Loom-625DF5?logo=loom&logoColor=white" alt="Watch the Loom demo" />
+    </a>
     <a href="https://github.com/KPROsoft21/wheel-o-fortune" target="_blank">
       <img src="https://img.shields.io/badge/GitHub-Repo-181717?logo=github" alt="GitHub Repository" />
     </a>
@@ -19,13 +22,26 @@
   </p>
 </div>
 
-A polished browser-based Wheel of Fortune-style game built with React and Vite. This project recreates the core loop of the classic game show with a spinning wheel, player turns, puzzle solving, score tracking, and a polished win/lose flow.
+A polished browser-based Wheel of Fortune-style game built with React and Vite. This project recreates the core loop of the classic game show with a spinning wheel, player turns, puzzle solving, and a complete bonus-round flow.
+
+<div align="center">
+
+### 🎥 Project Demo
+
+<a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
+  <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
+</a>
+
+[![Watch on Loom](https://img.shields.io/badge/Watch%20the%20Demo-Loom-625DF5?logo=loom&logoColor=white)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
+
+</div>
 
 ---
 
 ## Table of contents
 
 - [About](#about)
+- [Project demo](#-project-demo)
 - [Tech stack](#tech-stack)
 - [Features](#features)
 - [Requirements](#requirements)
@@ -43,7 +59,7 @@ A polished browser-based Wheel of Fortune-style game built with React and Vite. 
 
 ## About
 
-Wheel of Fortune is a front-end game prototype inspired by the classic television game show. It includes a menu screen, rotating prize wheel, clue categories, three-player turn-taking, letter guessing, puzzle solving, and round progression.
+Wheel of Fortune is a front-end game prototype inspired by the classic television game show. It includes a menu screen, rotating prize wheel, clue categories, three-player turn-taking, letter guessing, toss-ups, regular rounds, and a final bonus round.
 
 The project is intentionally compact, readable, and easy to extend, making it a strong starting point for learning game-state logic and front-end UI patterns in React.
 
@@ -58,9 +74,9 @@ The project is intentionally compact, readable, and easy to extend, making it a 
 
 ### Language composition
 
-- JavaScript: 60.8%
-- CSS: 38.2%
-- HTML: 1.0%
+- JavaScript: 75.1%
+- CSS: 24.6%
+- HTML: 0.3%
 
 ## Features
 
@@ -172,13 +188,13 @@ wheel-o-fortune/
 Three players share the same screen. The gameplay flow is:
 
 1. Buzz in during the opening Toss-Up. A correct answer earns $1,000 in Bank and the first turn in Round 1.
-2. In each regular round, spin to choose a consonant or buy a vowel with at least $250 in the round total. The letter choices appear after spinning or choosing Buy a Vowel. Enter a full answer at any time to solve.
+2. In each regular round, spin to choose a consonant or buy a vowel with at least $250 in the round total. The letter choices appear after spinning or choosing Buy a Vowel. Enter a full answer at any point if you know the puzzle.
 3. Play Rounds 1–3, then three Triple Toss-Up puzzles worth $2,000 each. Solving all three adds $4,000. The third puzzle's winner starts Round 4.
 4. After Round 4, the highest Bank advances. A tie for first triggers $1,000 Toss-Ups limited to the tied players until someone wins.
-5. In the Bonus Round, choose a category, spin the hidden-prize wheel, then pick three consonants and one vowel after R, S, T, L, N, and E appear. Guess as often as needed during the 10-second timer. A correct solve awards the revealed prize.
+5. In the Bonus Round, choose a category, spin the hidden-prize wheel, then pick three consonants and one vowel after R, S, T, L, N, and E appear. Guess as often as needed during the 10-second timer.
 6. Review final winnings and select Play Again to start a new game.
 
-The special wedges have these game effects: BANKRUPT clears the current round total; LOSE A TURN passes play; FREE PLAY permits a free vowel or a $500 consonant guess and preserves the turn on a miss; WILD CARD adds a one-time $500 bonus to a successful $500 consonant guess; $1000 GIFT pays $1,000 per matching consonant; MILLION DOLLAR pays $500 per matching consonant and gives a marker on a hit. A player who carries that marker into a successful Bonus Round receives an extra $1,000,000.
+The special wedges have these game effects: BANKRUPT clears the current round total; LOSE A TURN passes play; FREE PLAY permits a free vowel or a $500 consonant guess and preserves the turn on a loss; WILD CARD adds a bonus letter choice; GIFT awards $1,000; and MILLION gives one chance to win a million-dollar prize.
 
 ## Contributors
 
