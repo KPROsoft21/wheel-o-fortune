@@ -218,7 +218,7 @@ Click the preview below to watch the walkthrough on Loom.
   <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
 </a>
 
-[![Watch on Loom](https://img.shields.io/badge/Watch%20the%20Demo-Loom-625DF5?logo=loom&logoColor=white)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
+[![Watch the walkthrough: How Our Wheel of Fortune Game Works](https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-80070b7fb07a9691.gif)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
 
 </div>
 
