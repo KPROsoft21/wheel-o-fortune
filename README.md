@@ -24,18 +24,6 @@
 
 A polished browser-based Wheel of Fortune-style game built with React and Vite. This project recreates the core loop of the classic game show with a spinning wheel, player turns, puzzle solving, and a complete bonus-round flow.
 
-<div align="center">
-
-### 🎥 Project Demo
-
-<a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
-  <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
-</a>
-
-[![Watch on Loom](https://img.shields.io/badge/Watch%20the%20Demo-Loom-625DF5?logo=loom&logoColor=white)](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
-
-</div>
-
 ---
 
 ## Table of contents
@@ -217,6 +205,21 @@ Contributions are welcome. If you want to improve the game, please:
 ## License
 
 This repository does not currently include a license file. If you plan to reuse, distribute, or publish this project publicly, confirm the licensing status with the project owner before doing so.
+
+---
+
+<div align="center">
+
+### 🎥 Project Demo
+
+<a href="https://www.loom.com/share/915545b860714c20836bfc25cbdc52de" target="_blank">
+  <img src="https://cdn.loom.com/sessions/thumbnails/915545b860714c20836bfc25cbdc52de-with-play.gif" alt="Watch the Wheel of Fortune project demo on Loom" width="720" />
+</a>
+
+[![Watch the demo](https://www.loom.com/share/915545b860714c20836bfc25cbdc52de)
+
+</div>
+
 
 ---
 
